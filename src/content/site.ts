@@ -4,7 +4,7 @@ export const SITE = {
   title: "Syed Mohammad Rizwan — AI Engineer in Bengaluru",
   // ≤ 160 characters: the name people search, what he does, where, and what the site holds
   description:
-    "Mohammad Rizwan (Syed Mohammad Rizwan) is an AI engineer in Bengaluru building reliable AI agents, RAG and full-stack apps. Projects, resume and an AI agent.",
+    "Portfolio of Mohammad Rizwan (Syed Mohammad Rizwan), an AI engineer in Bengaluru building reliable AI agents, RAG and full-stack apps. Projects and resume.",
   /** when the content last changed: the sitemap's lastmod (a build date on every entry teaches Google to ignore it) */
   updated: "2026-11-16",
   location: "Bangalore, Karnataka",
