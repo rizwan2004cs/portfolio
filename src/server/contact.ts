@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import * as Sentry from "@sentry/nextjs";
 import { z } from "zod";
 
 /** A message left through the contact form: saved first (so nothing is lost), then emailed to him through Resend.
@@ -10,6 +11,8 @@ export interface ContactDeps {
   send?: (m: ContactMessage & { country?: string }) => Promise<void>;
   /** records whether the email went out */
   mark?: (id: number, delivered: boolean, error?: string) => Promise<void>;
+  /** tells him a saved message didn't reach his inbox: the visitor is told ok either way, so nothing else would */
+  alert?: (why: string) => void;
   now: () => number;
 }
 export interface ContactMessage { name: string; email: string; message: string; source: "classic" | "agent" }
@@ -47,7 +50,13 @@ export async function handleContact(req: Request, deps: ContactDeps, ip = "anon"
   let id: number | undefined;
   try { id = await deps.save?.(msg); }
   catch (e) { console.error("contact save failed", e instanceof Error ? e.message : e); }
-  if (!deps.send) return id ? json({ ok: true }) : json({ ok: false, error: "The form isn’t set up yet. Email him directly." }, 503);
+  if (!deps.send) {
+    const why = "RESEND_API_KEY is not set";
+    console.error("contact email not sent:", why);
+    deps.alert?.(`contact email not sent: ${why}`);
+    if (id) { await deps.mark?.(id, false, why).catch(() => {}); return json({ ok: true }); }
+    return json({ ok: false, error: "The form isn’t set up yet. Email him directly." }, 503);
+  }
   try {
     await deps.send(msg);
     if (id) await deps.mark?.(id, true).catch(() => {});
@@ -55,6 +64,7 @@ export async function handleContact(req: Request, deps: ContactDeps, ip = "anon"
   } catch (e) {
     const error = e instanceof Error ? e.message.slice(0, 300) : "send failed";
     console.error("contact send failed", error);
+    deps.alert?.(`contact email failed: ${error}`);
     if (id) { await deps.mark?.(id, false, error).catch(() => {}); return json({ ok: true }); } // saved: he will still see it
     return json({ ok: false, error: "Couldn’t send that. Email him directly." }, 502);
   }
@@ -91,6 +101,7 @@ export function defaultContactDeps(env = process.env): ContactDeps {
   const key = env.RESEND_API_KEY;
   return {
     now: () => Date.now(),
+    alert: (why) => { Sentry.captureMessage(why, { level: "error", tags: { area: "contact" } }); },
     save: sql ? async (m) => {
       const rows = await sql`insert into contact_messages (name, email, message, source, country) values (${m.name}, ${m.email}, ${m.message}, ${m.source}, ${m.country ?? null}) returning id`;
       return Number(rows[0].id);

@@ -34,6 +34,25 @@ describe("contact form", () => {
     expect(await (await handleContact(post(good), d)).json()).toEqual({ ok: true });
     expect(marks).toEqual([[1, false]]);
   });
+  it("a failed email raises an alert, so a silent outage can't hide", async () => {
+    const alerts: string[] = [];
+    const { d } = deps({ send: async () => { throw new Error("Resend 403"); }, alert: (why) => { alerts.push(why); } });
+    await handleContact(post(good), d);
+    expect(alerts).toEqual(["contact email failed: Resend 403"]);
+  });
+  it("with no mail key the message is kept, marked undelivered, and an alert goes out", async () => {
+    const alerts: string[] = [], marks: [number, boolean, string?][] = [];
+    const { d } = deps({ send: undefined, mark: async (id, ok, err) => { marks.push([id, ok, err]); }, alert: (why) => { alerts.push(why); } });
+    expect(await (await handleContact(post(good), d)).json()).toEqual({ ok: true });
+    expect(marks).toEqual([[1, false, "RESEND_API_KEY is not set"]]);
+    expect(alerts).toEqual(["contact email not sent: RESEND_API_KEY is not set"]);
+  });
+  it("a delivered email raises no alert", async () => {
+    const alerts: string[] = [];
+    const { d } = deps({ alert: (why) => { alerts.push(why); } });
+    await handleContact(post(good), d);
+    expect(alerts).toEqual([]);
+  });
   it(`limits one visitor to 5 messages an hour`, async () => {
     const { d } = deps();
     for (let i = 0; i < 5; i++) expect((await handleContact(post(good), d, "2.2.2.2")).status).toBe(200);
