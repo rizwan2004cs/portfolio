@@ -382,3 +382,15 @@ test.describe("films page", () => {
     await expect(page.locator('#outside .omore[href="/films#whiplash"]')).toHaveCount(1);
   });
 });
+
+test.describe("writing", () => {
+  test("home links to the posts, and a post opens, reads and fits the screen", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('#principles a[href="/writing"]')).toHaveCount(1);
+    await page.goto("/writing");
+    await expect(page.locator(".posts li")).toHaveCount(3);
+    await page.locator(".posts h2 a").first().click();
+    await expect(page.locator("article h1")).toHaveText("How I stop my portfolio agent making things up");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+});

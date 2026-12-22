@@ -101,7 +101,7 @@ export default function ClassicPage() {
           </section>
 
           <section className="csec" id="principles" aria-labelledby="h-pr">
-            <div className="csh"><h2 id="h-pr"><span className="no">04</span>How I build</h2><span>{PRINCIPLES.length} habits, each with receipts</span></div>
+            <div className="csh"><h2 id="h-pr"><span className="no">04</span>How I build</h2><a href="/writing">I write about it too ↗</a></div>
             <ol className="pr">
               {PRINCIPLES.map((x, i) => (
                 <li key={x.title}>
