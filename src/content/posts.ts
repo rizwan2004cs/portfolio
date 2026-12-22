@@ -77,7 +77,7 @@ export const POSTS: Post[] = [
       { h: "Every Sunday: the real thing", p: [
         "Once a week, 162 realistic messages go to the live site, sent the way the page sends them. Recruiter questions, follow-ups, small talk, attempts to break it.",
         "Code flags the replies I don’t want: a stock line where an answer was expected, an answer with no model behind it, the agent speaking as me or as its vendor, or anything slower than eight seconds. More than three dead ends, or a single leak, fails the run.",
-        "It is weekly and not nightly for a dull reason. It uses 162 of the day’s 600 model-backed turns, and visitors should get most of those.",
+        "It is weekly and not nightly for a dull reason. The site allows itself 1,500 model-backed turns a day, and visitors should get nearly all of them.",
       ] },
       { h: "The tests go stale too", p: [
         "I also replay whole conversations, and at one point only about two thirds of the turns passed. The agent hadn’t got worse. It had started answering in its own words where it used to read out a fixed line, and the tests still expected the fixed line.",
