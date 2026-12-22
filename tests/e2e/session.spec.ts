@@ -173,13 +173,16 @@ test.describe("suggestions and approvals", () => {
   });
 
   test("a project whose screenshot can't load gets a typographic card, not an empty box", async ({ page }) => {
-    await page.route("**/img/kerala*", (r) => r.abort());
+    await page.route("**/img/kerala*", (r) => r.fulfill({ contentType: "image/jpeg", body: "not a picture" }));
     await openAgent(page);
     await page.locator("#inp").fill("Hiring for Full-stack product");
     await page.locator("#inp").press("Enter");
-    // pictures load as they come near the screen, so go to the card first
-    await page.locator('[data-key="project:kerala"]').scrollIntoViewIfNeeded({ timeout: 15_000 });
-    await expect(page.locator('[data-key="project:kerala"] .shot .imgfail')).toContainText("Kerala Immersion", { timeout: 15_000 });
+    // pictures load as they come near the screen, and the chat scrolls itself while it answers: keep going to the card
+    const card = page.locator('[data-key="project:kerala"]');
+    await expect(async () => {
+      await card.scrollIntoViewIfNeeded({ timeout: 1_000 });
+      await expect(card.locator(".imgfail")).toContainText("Kerala Immersion", { timeout: 2_500 });
+    }).toPass({ timeout: 25_000 });
   });
 });
 
