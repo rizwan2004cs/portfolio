@@ -57,9 +57,9 @@ export function img(p: Project, sizes: string, cls = "") {
 
 const links = (p: Project) =>
   Object.entries(p.links || {}).map(([k, v]) => {
-    // free-tier hosts sleep: say so, so a 30-second first load doesn't read as a dead demo
+    // free-tier hosts sleep: say so, so a minute-long first load doesn't read as a dead demo
     const sleeps = k === "live" && /onrender\.com/.test(v);
-    return `<a class="btn" href="${esc(safeUrl(v))}" target="_blank" rel="noopener"${sleeps ? ' title="Free-tier host: the first load can take about 30 seconds"' : ""}>${k === "live" ? "Live" : "Source"}${sleeps ? ' <small class="wake">wakes in ~30s</small>' : ""} <span class="arr">↗</span></a>`;
+    return `<a class="btn" href="${esc(safeUrl(v))}" target="_blank" rel="noopener"${sleeps ? ' title="Free-tier host: the first load can take about a minute"' : ""}>${k === "live" ? "Live" : "Source"}${sleeps ? ' <small class="wake">wakes in ~1 min</small>' : ""} <span class="arr">↗</span></a>`;
   }).join("");
 // who built it, never truncated mid-list ("with Dinesh, Gowtham and Sriram"); where it was built is said elsewhere
 function teamLine(team: string) {

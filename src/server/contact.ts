@@ -70,7 +70,7 @@ export async function handleContact(req: Request, deps: ContactDeps, ip = "anon"
   }
 }
 
-const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+export const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 /** The notification email, in the site's look: the message first, then who sent it and a one-click reply.
  *  Every value a visitor typed is escaped; tables and inline styles because that is what mail clients render. */
 export function contactEmail(m: ContactMessage & { country?: string }, at = new Date()) {
@@ -96,6 +96,17 @@ export function contactEmail(m: ContactMessage & { country?: string }, at = new 
 const TO = "mohammad22cse@gmail.com";
 const FROM = "Portfolio <hello@mohammad-rizwan.tech>";
 
+/** One email through Resend; throws with the provider's reason when it is refused. */
+export async function sendMail(key: string, mail: { subject: string; html: string; text: string; reply_to?: string }): Promise<void> {
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(8000),
+    body: JSON.stringify({ from: FROM, to: [TO], ...mail }),
+  });
+  if (!r.ok) throw new Error(`Resend ${r.status}: ${(await r.text()).slice(0, 200)}`);
+}
+
 export function defaultContactDeps(env = process.env): ContactDeps {
   const sql = env.DATABASE_URL ? neon(env.DATABASE_URL) : undefined;
   const key = env.RESEND_API_KEY;
@@ -107,17 +118,6 @@ export function defaultContactDeps(env = process.env): ContactDeps {
       return Number(rows[0].id);
     } : undefined,
     mark: sql ? async (id, delivered, error) => { await sql`update contact_messages set delivered = ${delivered}, error = ${error ?? null} where id = ${id}`; } : undefined,
-    send: key ? async (m) => {
-      const r = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(8000),
-        body: JSON.stringify({
-          from: FROM, to: [TO], reply_to: m.email,
-          ...contactEmail(m),
-        }),
-      });
-      if (!r.ok) throw new Error(`Resend ${r.status}: ${(await r.text()).slice(0, 200)}`);
-    } : undefined,
+    send: key ? (m) => sendMail(key, { reply_to: m.email, ...contactEmail(m) }) : undefined,
   };
 }

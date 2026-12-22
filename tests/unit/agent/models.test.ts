@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { groqScreen, modelChain, orderByHealth, readStream } from "@/agent/models";
 import { defaultDeps } from "@/agent/handler";
 
@@ -67,6 +67,29 @@ describe("hung keys", () => {
     await expect(m.complete([], new AbortController().signal)).rejects.toThrow("timeout");
     await expect(m.complete([], new AbortController().signal)).rejects.toThrow(/resting/);
     expect(calls).toBe(1);
+  });
+});
+
+describe("a model that goes quiet", () => {
+  const stream = (chunks: string[], gap: number, end: boolean) => (async (_u: string, init: RequestInit) => new Response(new ReadableStream({
+    async start(c) {
+      init.signal?.addEventListener("abort", () => { try { c.error(init.signal!.reason); } catch { /* closed */ } });
+      for (const t of chunks) { await new Promise((r) => setTimeout(r, gap)); try { c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: { content: t } }] })}\n\n`)); } catch { return; } }
+      if (end) c.close();
+    },
+  }), { headers: { "content-type": "text/event-stream" } })) as unknown as typeof fetch;
+  it("is dropped after three silent seconds mid-reply, and rests; one that keeps writing is left alone", async () => {
+    vi.useFakeTimers();
+    try {
+      const [stuck] = modelChain(["k1"], undefined, stream(["His agent has a rule"], 100, false));
+      const failed = expect(stuck.complete([], new AbortController().signal)).rejects.toThrow(/silent/);
+      await vi.advanceTimersByTimeAsync(3_200); await failed;
+      await expect(stuck.complete([], new AbortController().signal)).rejects.toThrow(/resting/);
+      const [slow] = modelChain(["k1"], undefined, stream(["PACK ", "is ", "a game."], 1_500, true));
+      const ok = slow.complete([], new AbortController().signal);
+      await vi.advanceTimersByTimeAsync(4_600);
+      expect((await ok).content).toBe("PACK is a game.");
+    } finally { vi.useRealTimers(); }
   });
 });
 

@@ -659,6 +659,8 @@ async function runTurn(input: RunInput, emit: Emit, deps: RunDeps & { onClassifi
         emit({ type: "trace", step: "model", detail: `${model.name} failed after ${live.sent.length} sentence${live.sent.length > 1 ? "s" : ""} were shown · stopped with those`, level: "warn" });
         liveClose(); return finish({ mode: "partial" });
       }
+      // nothing went out yet: the next model starts a clean message, not the end of this one's half-written sentence
+      live.buf = ""; live.first = null; live.held = false;
       const status = e instanceof ModelError ? e.status : undefined, rest = e instanceof Error && /resting (\d+s)/.exec(e.message)?.[1];
       const why = rest ? `rate-limited (HTTP 429) · resting ${rest}` : status === 429 ? "rate-limited (HTTP 429)" : status && status >= 500 ? `provider error (HTTP ${status})`
         : status ? `rejected (HTTP ${status})` : e instanceof Error && e.name === "TimeoutError" ? "timed out" : e instanceof Error && e.message === "returned nothing" ? "returned nothing" : e instanceof Error && e.message === "gave a non-answer" ? "gave a non-answer" : "failed";
@@ -669,10 +671,10 @@ async function runTurn(input: RunInput, emit: Emit, deps: RunDeps & { onClassifi
       if (rest) resting.push(model.name);
       else { flushSkips(model.name); emit({ type: "trace", step: "model", detail: `${model.name} ${why} ${then}`, level: "err" }); }
       if (messages.length > base.length) handoff = true;
-      // a visitor waits for one answer, not for every model's timeout in turn: after twelve seconds the written
+      // a visitor waits for one answer, not for every model's timeout in turn: after eight seconds the written
       // answer or the router takes over
-      if (++mi < deps.models.length && Date.now() - t0 < 12_000) continue;
-      if (mi < deps.models.length) emit({ type: "trace", step: "model", detail: "twelve seconds spent on models that did not answer · stopped trying", level: "warn" });
+      if (++mi < deps.models.length && Date.now() - t0 < 8_000) continue;
+      if (mi < deps.models.length) emit({ type: "trace", step: "model", detail: "eight seconds spent on models that did not answer · stopped trying", level: "warn" });
       flushSkips("deterministic router");
       // every model is down: if something is already on screen, stop with what's verified rather than a second answer
       if (visible) {
