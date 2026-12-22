@@ -982,3 +982,18 @@ details.cite > .panel { border:0; margin:0; }
   .secnav a[aria-current="true"]::before { opacity:0; }
   .secnav a[aria-current="true"] svg { stroke-width:1.6; }
 }
+
+/* /writing: posts set for reading, one narrow column */
+.writing .posts { list-style:none; margin-top:var(--s8); border-top:1px solid var(--line); }
+.writing .posts li { padding:var(--s6) 0; border-bottom:1px solid var(--line); }
+.writing .posts h2 { font:500 24px/32px var(--f-grotesk); letter-spacing:-.02em; text-wrap:balance; }
+.writing .posts h2 a { color:var(--ink); text-decoration:none; }
+.writing .posts p { margin-top:var(--s2); max-width:64ch; font-size:16px; line-height:26px; color:var(--soft); }
+.writing .posts small, .post .when { display:block; margin-top:var(--s3); font:400 12px/16px var(--f-mono); color:var(--muted); }
+.wk.post { max-width:760px; }
+.wk.post h1 { font-size:clamp(34px,5vw,54px); line-height:1.08; }
+.post section { margin-top:var(--s8); }
+.post section h2 { font:500 24px/32px var(--f-grotesk); letter-spacing:-.02em; }
+.post section p { margin-top:var(--s4); max-width:66ch; font-size:17px; line-height:28px; color:var(--soft); }
+.post pre { margin-top:var(--s5); padding:var(--s4) var(--s5); overflow-x:auto; background:var(--panel); border:1px solid var(--line); font:400 13px/21px var(--f-mono); color:var(--ink); }
+@media (hover:hover) and (pointer:fine) { .writing .posts h2 a:hover { color:var(--accent); } }

@@ -1,5 +1,6 @@
-import type { BreadcrumbList, Person, ProfilePage, SoftwareSourceCode, WebSite, WithContext } from "schema-dts";
+import type { BlogPosting, BreadcrumbList, Person, ProfilePage, SoftwareSourceCode, WebSite, WithContext } from "schema-dts";
 import { EDUCATION, EVENTS, EXPERIENCE, PROFILE } from "@/content/data";
+import type { Post } from "@/content/posts";
 import type { Project } from "@/content/types";
 import { SITE } from "@/content/site";
 
@@ -82,6 +83,20 @@ export const projectCrumbs = (p: Project): WithContext<BreadcrumbList> => ({
     { "@type": "ListItem", position: 2, name: "Projects", item: `${SITE.url}/#projects` },
     { "@type": "ListItem", position: 3, name: p.title, item: `${SITE.url}/work/${p.id}` },
   ],
+});
+
+/** A post, credited to him. */
+export const blogPosting = (p: Post): WithContext<BlogPosting> => ({
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: p.title,
+  description: p.description,
+  url: `${SITE.url}/writing/${p.slug}`,
+  datePublished: p.date,
+  inLanguage: "en",
+  keywords: p.topics.join(", "),
+  author: { "@type": "Person", "@id": PERSON_ID, name: PROFILE.name, url: SITE.url },
+  isPartOf: { "@id": `${SITE.url}/#website` },
 });
 
 /** Serialise for a <script type="application/ld+json">; escapes "<" so content can't close the tag. */
