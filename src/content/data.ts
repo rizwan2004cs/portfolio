@@ -52,9 +52,6 @@ export interface Event { when: string; title: string; where: string; body: strin
   say: string }
 /** Newest first. */
 export const EVENTS: Event[] = [
-  { when: "Sep 2026", title: "Prompt to Production", say: "For ISTE NBKRIST’s Prompt to Production he built the event platform for the Paytm AI Workshop.", where: "ISTE NBKRIST", kind: "built", result: "event platform",
-    body: "Built the event platform for the Paytm AI Workshop, Luma-style: registration, check-in and certificate delivery on Supabase with role-locked access.",
-    links: [{ label: "Merged PR", href: "https://github.com/NARALAMANOJYADAV/paytm/pull/1" }] },
   { when: "Aug 2026", title: "Impact Lab: Superhuman Lab", say: "At Impact Lab Bengaluru he built DUO, a rehab companion robot.", where: "Claude Community Events, Bengaluru", kind: "built", result: "built DUO",
     body: "Two days of “hacking human ability” with hardware: DUO, a 4 ft rehab companion with a phone for a face, on a PVC neck over a LEGO base.",
     links: [{ label: "Event", href: "https://luma.com/claude-54qf" }, { label: "Write-up", href: "/work/duo" }] },
@@ -94,7 +91,8 @@ export const SIDE: SideBuild[] = [
   { title: "VerseYou", year: "2025", href: "/work/verseyou",
     body: "Built after chatbots never felt like company: it reads the mood, picks one of 13 modes and answers in verse. He writes poetry as a hobby.", stack: ["Supabase Edge Functions", "Gemini 2.5 Flash"] },
   { title: "Paytm workshop platform", year: "2026", kind: "merged PR", href: "https://github.com/NARALAMANOJYADAV/paytm/pull/1",
-    body: "A Luma-style event platform: registration, check-in and certificate delivery on a real Supabase backend with role-locked access, merged upstream for the Prompt to Production event.", stack: ["Supabase", "React"] },
+    // he built this for the organisers; he didn't take part in the event, so it is not in EVENTS
+    body: "The registration platform for ISTE NBKRIST’s Prompt to Production event (the Paytm AI Workshop), with Luma-style registration, check-in and certificate delivery on a real Supabase backend and role-locked access, merged upstream. He built it for the organisers; he didn’t compete in the event.", stack: ["Supabase", "React"] },
   { title: "Wanderlust", year: "2024", kind: "full-stack", href: "https://github.com/rizwan2004cs/Airbnb-clone-project",
     body: "An Airbnb-style listings app: accounts, listings with reviews, photo uploads and maps.", stack: ["Node.js", "Express", "MongoDB", "EJS", "Passport", "Cloudinary", "Mapbox"] },
 ];

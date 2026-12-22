@@ -1,4 +1,4 @@
-import { EDUCATION, EVENTS, EXPERIENCE, experienceLine, GAPS, mentionsTool, PROJECTS, projectById, roleDetail, TOOLKIT, WHY_HIM } from "@/content/data";
+import { EDUCATION, EVENTS, EXPERIENCE, experienceLine, GAPS, mentionsTool, PROJECTS, projectById, roleDetail, SIDE, TOOLKIT, WHY_HIM } from "@/content/data";
 import { RESUME_FACTS, resumeFactFor, WHEN_Q, whenAnswer } from "@/content/resume";
 import type { Project } from "@/content/types";
 import type { Experience } from "@/content/data";
@@ -283,11 +283,11 @@ export function factAnswer(lastUser: string, emit: Emit, loose = false, shown: r
     else { say("Here’s his resume, once you approve."); call("offer_resume"); }
     call("suggest", { options: ["Everything he’s built", "Contact Rizwan"] }); return true;
   }
-  // "any open source contributions?": his public repos, and the one upstream pull request his events record
+  // "any open source contributions?": his public repos, and the one upstream pull request among his side builds
   if (re(/\bopen[- ]?source\b|\bcontribut(ion|ions|ed|ing|e|or)\b|\bupstream\b|\bpull requests?\b|\bmerged prs?\b|\bprs\b/) && best.s < 10) {
-    const pub = PROJECTS.filter((p) => p.links?.source).length, pr = EVENTS.find((e) => e.links?.some((l) => /pull\/\d+/.test(l.href)));
-    say(`${pub} of his ${PROJECTS.length} projects are public on GitHub, source included.${pr ? ` Upstream, his events list one merged pull request, for ${pr.title} (${pr.where}): ${pr.body[0].toLowerCase()}${pr.body.slice(1)}` : ""} No other open-source contributions are listed.`);
-    call("show_profile", { focus: "events" }); call("suggest", { options: ["Everything he’s built", "Can I try it?", "Get resume"] }); return true;
+    const pub = PROJECTS.filter((p) => p.links?.source).length, pr = SIDE.find((s) => s.kind === "merged PR");
+    say(`${pub} of his ${PROJECTS.length} projects are public on GitHub, source included.${pr ? ` Upstream, he has one merged pull request: ${pr.body[0].toLowerCase()}${pr.body.slice(1)}` : ""} No other open-source contributions are listed.`);
+    call("suggest", { options: ["Everything he’s built", "Can I try it?", "Get resume"] }); return true;
   }
   // "what languages does he speak?": spoken languages aren't in his write-up; programming languages are
   if (re(/\blanguages? (does|can|do) (he|rizwan) (speak|talk)|\bspoken languages?|\bmother tongue|\bnative language|\b(speaks?|fluent in|knows?) (tamil|telugu|hindi|english|kannada|malayalam|urdu|arabic)\b|\bhow many languages/)) {
@@ -381,7 +381,7 @@ export function factAnswer(lastUser: string, emit: Emit, loose = false, shown: r
   // "has he won anything?", "how much did he win at Monad Blitz?", "which hackathons has he done?": the events
   // themselves (the ones named, else all with the prize first), never a project; "why…" questions go to the model
   const named = eventsIn(lastUser), prizeQ = re(/\b(prizes?|won|wins?|winnings?|awards?)\b/);
-  // "experience with production systems" names no event, even though one event is called Prompt to Production
+  // "experience with production systems" names no event
   const productionQ = re(/\bin production\b|\bproduction[- ](systems?|experience|grade|ready|code|apps?|environments?|level|software|use)\b/);
   if (best.s < 10 && !productionQ && (loose || !REASONING.test(lastUser)) && !re(/\b(projects?|apps?|built|build|made|make)\b/) && (named.length || re(/\b(prizes?|won|wins?|awards?|hackathons?|ctfs?|events?|devfest|achievements?|competitions?|contests?)\b/))) {
     const won = EVENTS.filter((e) => e.kind === "won");

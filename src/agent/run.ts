@@ -1,4 +1,4 @@
-import { EVENTS, EXPERIENCE, experienceLine, GAPS, PROFILE, PROJECTS, projectById, TOOLKIT, toolUses, WHY_HIM } from "@/content/data";
+import { EVENTS, EXPERIENCE, experienceLine, GAPS, PROFILE, PROJECTS, projectById, SIDE, TOOLKIT, toolUses, WHY_HIM } from "@/content/data";
 import type { Project } from "@/content/types";
 import { clean, dedupeSentences, leakedCalls, repairLeak, splitSentences } from "./clean";
 import { bestFact, groundAnswer } from "./grounding";
@@ -36,6 +36,9 @@ export const KNOWLEDGE = [
   `Gaps: ${GAPS}`,
   `Availability: this site does not say whether he is looking for a role; for hiring questions, offer his contact details (offer_contact).`,
   `Events: ${EVENTS.map((e) => e.say).join(" ")}`,
+  // side builds sit outside his events: Prompt to Production's platform was built for the organisers, not entered
+  `Prompt to Production (ISTE NBKRIST, the Paytm AI Workshop): he did not take part in it as an attendee or competitor. He built its registration platform for the organisers. Asked whether he participated, the answer is No, then what he built for it.`,
+  `Side builds (not events he took part in): ${SIDE.map((x) => `${x.title} (${x.year}): ${x.body}`).join(" ")}`,
   `Toolkit: ${TOOLKIT.map(([h, l]) => `${h}: ${l.map((t) => { const u = toolUses(t).map((x) => x.label); return u.length ? `${t} (used in ${u.join(", ")})` : t; }).join(", ")}`).join("; ")}.`,
   ...PROJECTS.map((p) => `[${p.id}] ${p.title} (${p.year}; ${p.team}): ${p.oneLiner} Facts: ${p.facts.join(" ")} Stack: ${p.stack.join(", ")}. Links: ${linksLine(p)}`),
 ].join("\n");
@@ -79,7 +82,7 @@ export interface RunDeps {
 
 const MAX_STEPS = 4;
 /** Event lines are fair fallback answers only for questions about events, hackathons or prizes. */
-const EVENT_Q = /hackathon|event|prize|\bwon\b|\bwin\b|built at|build at|impact lab|monad|terralogic|murf|devfest|ctf|superteam|prompt to production/i;
+const EVENT_Q = /hackathon|event|prize|\bwon\b|\bwin\b|built at|build at|impact lab|monad|terralogic|murf|devfest|ctf|superteam/i;
 const eventLinesFor = (q: string) => (EVENT_Q.test(q) ? EVENT_LINES : []);
 
 /** Next steps that fit the panel on screen when no project is open. */
