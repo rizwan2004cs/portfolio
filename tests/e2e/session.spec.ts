@@ -172,11 +172,14 @@ test.describe("suggestions and approvals", () => {
     await expect(page.locator(".resume")).toBeVisible();
   });
 
-  test("a project without a screenshot gets a typographic card, not an empty box", async ({ page }) => {
+  test("a project whose screenshot can't load gets a typographic card, not an empty box", async ({ page }) => {
+    await page.route("**/img/kerala*", (r) => r.abort());
     await openAgent(page);
     await page.locator("#inp").fill("Hiring for Full-stack product");
     await page.locator("#inp").press("Enter");
-    await expect(page.locator('[data-key="project:kerala"] .shot.noimg')).toContainText("Kerala Immersion", { timeout: 15_000 });
+    // pictures load as they come near the screen, so go to the card first
+    await page.locator('[data-key="project:kerala"]').scrollIntoViewIfNeeded({ timeout: 15_000 });
+    await expect(page.locator('[data-key="project:kerala"] .shot .imgfail')).toContainText("Kerala Immersion", { timeout: 15_000 });
   });
 });
 
