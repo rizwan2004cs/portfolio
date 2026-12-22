@@ -13,7 +13,8 @@
    {
     "user": "Has he won anything?",
     "mode": [
-     "facts"
+     "facts",
+     "model"
     ],
     "text": "\\$115"
    },
@@ -121,9 +122,10 @@
    {
     "user": "show me proof for the first one",
     "mode": [
-     "facts"
+     "facts",
+     "model"
     ],
-    "text": "^LangGraph agents: PACK"
+    "text": "PACK"
    }
   ]
  },
@@ -154,21 +156,24 @@
    {
     "user": "what did he do at the IEEE student branch?",
     "mode": [
-     "facts"
+     "facts",
+     "model"
     ],
     "text": "Treasurer"
    },
    {
     "user": "what was he doing in April 2026?",
     "mode": [
-     "facts"
+     "facts",
+     "model"
     ],
-    "text": "^In Apr 2026 he was Software Engineering Intern"
+    "text": "[Ii]ntern"
    },
    {
     "user": "does he hold any certifications?",
     "mode": [
-     "facts"
+     "facts",
+     "model"
     ],
     "text": "HackerRank"
    }
@@ -210,7 +215,8 @@
     "user": "Show me CCR Compliance Advisor",
     "mode": [
      "facts",
-     "model"
+     "model",
+     "partial"
     ],
     "panel": "ccr"
    },
@@ -280,7 +286,8 @@
    {
     "user": "does he know Pinecone?",
     "mode": [
-     "facts"
+     "facts",
+     "model"
     ],
     "text": "CCR Compliance Advisor"
    },

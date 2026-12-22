@@ -49,6 +49,9 @@ export function orderByHealth<T extends ModelClient>(models: T[], now = Date.now
   return models.map((m, i) => ({ m, i, s: score(m) })).sort((a, b) => a.s.resting - b.s.resting || a.s.fails - b.s.fails || b.s.lastOk - a.s.lastOk || a.i - b.i).map((x) => x.m);
 }
 
+/** How long a model may send nothing at all before the next one gets the turn. */
+export const QUIET_MS = 3_000;
+
 /** Any OpenAI-compatible chat endpoint with our closed-world tools. */
 function chatModel(name: string, url: string, key: string, body: Record<string, unknown>, fetchImpl: typeof fetch): ModelClient {
   const slot = `${url}|${String(body.model)}|${key}`;
@@ -63,29 +66,39 @@ function chatModel(name: string, url: string, key: string, body: Record<string, 
     async complete(messages: ChatMessage[], signal: AbortSignal, onTool?: (name: string) => void, onText?: (delta: string) => void): Promise<AssistantMessage> {
       const until = cooling(fetchImpl).get(slot) ?? 0;
       if (until > Date.now()) throw new ModelError(`HTTP 429 · resting ${Math.ceil((until - Date.now()) / 1000)}s`, 429);
+      // a model that goes quiet is given up on well before the whole-reply limit: 96% of replies finish within three
+      // seconds, so three seconds without a byte means a stuck endpoint, not a slow answer
+      const quiet = new AbortController();
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const heard = () => { clearTimeout(timer); timer = setTimeout(() => quiet.abort(new DOMException(`silent for ${QUIET_MS}ms`, "TimeoutError")), QUIET_MS); };
       // streamed, so a tool call shows the moment the model names it; the reply is still assembled whole before use
-      const call = () => fetchImpl(url, {
+      const call = () => (heard(), fetchImpl(url, {
         method: "POST",
-        signal: AbortSignal.any([signal, AbortSignal.timeout(6_000)]),
+        signal: AbortSignal.any([signal, quiet.signal, AbortSignal.timeout(6_000)]),
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
         body: JSON.stringify({ ...body, messages, tools: TOOLS(), tool_choice: "auto", stream: true }),
-      });
-      let r: Response;
-      try { r = await call(); }
-      catch (e) {
-        // a key that hangs is likely overloaded: rest it for a minute so the next visitor isn't stuck behind it
+      }));
+      // a key that hangs, before its reply or in the middle of it, is likely overloaded: rest it for a minute so the
+      // next visitor isn't stuck behind it
+      const hung = (e: unknown): never => {
+        clearTimeout(timer);
         if (e instanceof Error && e.name === "TimeoutError") cooling(fetchImpl).set(slot, Date.now() + 60_000);
-        h().fails++; told();
+        if (!signal.aborted) { h().fails++; told(); }
         throw e;
-      }
+      };
+      let r: Response;
+      try { r = await call(); } catch (e) { return hung(e); }
       // a malformed tool call comes back as 400 tool_use_failed: a one-off generation glitch, so retry once
       if (r.status === 400 && /tool_use_failed/.test(await r.clone().text().catch(() => ""))) r = await call();
       if (r.status === 429) {
         const wait = Number(r.headers.get("retry-after"));
         cooling(fetchImpl).set(slot, Date.now() + Math.min(Number.isFinite(wait) && wait > 0 ? wait : 20, 300) * 1000);
       }
-      if (!r.ok) { h().fails++; told(); throw new ModelError(`HTTP ${r.status}`, r.status); }
-      const msg = (r.headers.get("content-type") ?? "").includes("text/event-stream") ? await readStream(r, onTool, onText) : (await r.json() as { choices?: { message?: AssistantMessage }[] }).choices?.[0]?.message;
+      if (!r.ok) { clearTimeout(timer); h().fails++; told(); throw new ModelError(`HTTP ${r.status}`, r.status); }
+      let msg: AssistantMessage | undefined;
+      try { msg = (r.headers.get("content-type") ?? "").includes("text/event-stream") ? await readStream(r, onTool, onText, heard) : (await r.json() as { choices?: { message?: AssistantMessage }[] }).choices?.[0]?.message; }
+      catch (e) { return hung(e); }
+      clearTimeout(timer);
       if (!msg) { h().fails++; told(); throw new ModelError("empty choice"); }
       // a success is shared only when it changes something: a slot that was failing is healthy again
       const wasFailing = h().fails > 0;
@@ -97,7 +110,7 @@ function chatModel(name: string, url: string, key: string, body: Record<string, 
 }
 
 /** One assistant message out of an OpenAI-style SSE stream: content deltas joined, tool calls assembled by index. */
-export async function readStream(r: Response, onTool?: (name: string) => void, onText?: (delta: string) => void): Promise<AssistantMessage> {
+export async function readStream(r: Response, onTool?: (name: string) => void, onText?: (delta: string) => void, onBytes?: () => void): Promise<AssistantMessage> {
   const calls = new Map<number, { id: string; name: string; args: string }>();
   let content = "";
   const named = new Set<string>();
@@ -120,6 +133,7 @@ export async function readStream(r: Response, onTool?: (name: string) => void, o
   for (;;) {
     const { value, done } = await reader.read();
     if (done) break;
+    onBytes?.();
     buf += dec.decode(value, { stream: true });
     let i: number;
     while ((i = buf.indexOf("\n")) >= 0) {

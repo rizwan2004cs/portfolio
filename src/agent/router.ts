@@ -55,7 +55,7 @@ const host = (u: string) => u.replace(/^https?:\/\//, "").replace(/\/$/, "");
 /** Where a project can be tried and read, from its write-up's links; the same URLs sit on its panel as buttons. */
 export function linksLine(p: Project): string {
   const { live, source } = p.links ?? {};
-  const wake = live && /onrender\.com/.test(live) ? " (a free-tier host: the first load can take about 30 seconds)" : "";
+  const wake = live && /onrender\.com/.test(live) ? " (a free-tier host: the first load can take about a minute)" : "";
   if (live && source) return `${p.title} is live at ${host(live)}${wake}, and the source is on GitHub at ${host(source)}. Both buttons are on its panel.`;
   if (live) return `${p.title} is live at ${host(live)}${wake}; its code isn’t public.`;
   if (source) return `${p.title} has no hosted demo: run it from the source on GitHub at ${host(source)}, linked on its panel.`;

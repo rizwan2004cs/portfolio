@@ -70,6 +70,17 @@ test.describe("agent · no silent turns", () => {
     await expect(page.locator(".meta").last()).toContainText("refused before any model call");
   });
 
+  test("one button pressed five times in a row is one question", async ({ page }) => {
+    await openAgent(page);
+    await page.locator('.home-ssr-links, .tools2 button').first().waitFor();
+    await page.evaluate(async () => {
+      const b = document.querySelector<HTMLButtonElement>('.tools2 button[data-q="Everything he’s built"]')!;
+      for (let i = 0; i < 5; i++) { b.click(); await new Promise((r) => setTimeout(r, 365)); }
+    });
+    await settle(page);
+    await expect(page.locator(".turn")).toHaveCount(1);
+  });
+
   test("messages sent while busy are queued, not lost", async ({ page }) => {
     await openAgent(page);
     await page.locator("#inp").fill("Open CCR Compliance Advisor");

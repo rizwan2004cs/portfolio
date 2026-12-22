@@ -37,6 +37,19 @@ describe("golden · streaming", () => {
     expect(r.meta.mode).toBe("partial"); expect(r.text).not.toMatch(/something else/);
     expect(r.of("text").length).toBe(1);
   });
+  it("half a sentence left by a model that died is not glued to the next model's answer", async () => {
+    const dies = streaming("dies", "His agent has a rule", [], 7, true);
+    const next = streaming("next", "PACK is a seven-agent Werewolf game. A LangGraph state machine runs each round. Each agent keeps its reasoning private.", [call("suggest", { options: ["x"] })]);
+    const r = await turn({ turns: ["What is PACK?"], stream: true }, [dies, next], undefined, undefined, work);
+    expect(deltas(r)[0]).toBe("PACK is a seven-agent Werewolf game.");
+    expect(deltas(r).join("")).not.toMatch(/has a rule/);
+  });
+  it("a whole first sentence from a model that died before its second is dropped too", async () => {
+    const dies = streaming("dies", "PACK never stalls. Its model", [], 7, true);
+    const next = streaming("next", "PACK is a seven-agent Werewolf game. A LangGraph state machine runs each round. Each agent keeps its reasoning private.", [call("suggest", { options: ["x"] })]);
+    const r = await turn({ turns: ["What is PACK?"], stream: true }, [dies, next], undefined, undefined, work);
+    expect(deltas(r)[0]).toMatch(/^PACK is a seven-agent/);
+  });
   it("small talk and tests without streaming are unchanged", async () => {
     const m = streaming("a", "PACK is a seven-agent Werewolf game. A LangGraph state machine runs each round.", [call("suggest", { options: ["x"] })]);
     const r = await turn({ turns: ["What is PACK?"] }, [m], undefined, undefined, work);

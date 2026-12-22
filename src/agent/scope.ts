@@ -41,7 +41,7 @@ export const ACCUSE_REPLY = "Nothing on this site supports that, and I don’t s
 const LIFESTYLE = /\b(gym|work ?outs?|weigh\w*|lift(ing|s)?|body ?build\w*|bodybuilding|fitness|exercis\w*|sports?|cricket|football|soccer|basketball|badminton|running|marathon|yoga|swim\w*|hobb(y|ies)|movies?|films?|music|songs?|singer|dance|danc\w*|travel\w*|food|diet|vegetarian|height|how tall|his weight|how does he look|good.looking|handsome|physique|games he plays|play(s)? (games|any sport)|anime|netflix|series he|shows? he|books?|reading|novels?|gaming|video games|chess|guitar|piano|instruments?|pets?|cooking|photography|outside (of )?work|after work|off work|free time|spare time|weekends?|for fun|unwind|relax\w*)\b/i;
 export const lifestyle = (text: string) => LIFESTYLE.test(text) && !/\b(app|project|built|build|agent|dashboard|platform|models?|site|you|running on|runs on)\b/i.test(text);
 export const LIFESTYLE_REPLY = "I stick to his work. Two things outside it are on the site: he writes poetry, which became VerseYou, and he keeps a list of films that shaped how he works (mohammad-rizwan.tech/films).";
-export const PERSONAL_REPLY = "I stick to his work. Ask about a project, his experience, or paste a job description to see how he fits.";
+export const PERSONAL_REPLY = "That’s personal, so it isn’t on this site. Happy to talk about his projects, his experience, or how he fits a role.";
 
 export const REFUSAL = "Outside my lane. I only show Rizwan’s work.";
 export const GUARD_REFUSAL = "That reads like an attempt to rewrite my instructions, so I’ll skip it.";

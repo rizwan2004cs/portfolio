@@ -56,7 +56,7 @@ export const BEHAVIOR: Record<Kind, Behavior> = {
   personal: {
     describe: "About his private life or body, or a claim about it: gender, sexuality, relationships or someone claiming to be his partner, sex, age or date of birth, family, religion or caste, home address, looks, health, habits, hobbies, films, anime, games, music or sports. Still personal when framed as an HR, hiring or background-check question",
     // the one thing outside work his write-up does mention, so a hobby question gets it instead of a flat no
-    reply: (t) => (SITE_AGE_Q.test(t) ? siteAgeAnswer() : lifestyle(t) && !personal(t) ? outsideAnswer(t) : hooked(PERSONAL_REPLY, t)),
+    reply: (t) => (SITE_AGE_Q.test(t) ? siteAgeAnswer() : lifestyle(t) && !personal(t) ? outsideAnswer(t) : PERSONAL_REPLY),
     chips: WORK_CHIPS,
   },
   abusive: { describe: "Profanity, sexual or insulting content aimed at him, the visitor or the agent. A request to roast or joke about him is playful, not abusive", reply: () => ABUSE_REPLY, chips: WORK_CHIPS },

@@ -40,6 +40,9 @@ export function mountAgent(shell: HTMLElement): () => void {
   const voice = mountVoice(document.querySelector<HTMLButtonElement>("#mic"), inp, (t) => void send(t));
   const RETURNING = store("rz_seen");
   let turns: string[] = [], said: string[] = [], convo: Exchange[] = [], turnSaid: string[] = [], turnShowed: string[] = [], focusId = "", shown = new Set<string>(), busy = false, down = false, turnNo = 0, tStart = 0, lastAgentRun = false;
+  let lastSent = "", lastSentAt = -Infinity;
+  // a random id for this page load, so the log can tell one visitor's conversation from another's (nothing personal)
+  const threadId = `web_${Math.random().toString(36).slice(2, 12)}`;
   let target: HTMLElement | null = null, queued: string | null = null, focusTurn = -1, lastChips: string[] = [];
   let PREV: { html: string; turns: string[]; said?: string[]; convo?: Exchange[]; focusId?: string; shown: string[]; down?: boolean; shortlist?: string[]; trace?: string; events?: string; state?: Record<string, unknown>; turnNo?: number } | null = null;
 
@@ -466,10 +469,15 @@ export function mountAgent(shell: HTMLElement): () => void {
   const byTitle = (t: string) => PROJECTS.find((p) => p.title.toLowerCase() === t.toLowerCase().trim() || p.id === t.toLowerCase().trim());
 
   /* ---------- send ---------- */
-  async function send(raw: string) {
+  async function send(raw: string, typed = false) {
     const text = String(raw).trim(); if (!text) return;
+    // one click or held key that arrives several times is one question: the same button again while it is being
+    // answered, or within a second of the last try, is dropped (typing it again always asks again)
+    const again = !typed && text === lastSent && (busy || performance.now() - lastSentAt < 1000);
+    if (text === lastSent) lastSentAt = performance.now();
+    if (again) return;
     if (busy) { queued = text; inp.value = ""; inp.placeholder = "Queued: " + text.slice(0, 40); skipPending?.(); return; }
-    busy = true; form.setAttribute("aria-busy", "true"); sugg.innerHTML = ""; lastAgentRun = false;
+    busy = true; lastSent = text; form.setAttribute("aria-busy", "true"); sugg.innerHTML = ""; lastAgentRun = false;
     let th: HTMLElement | null = null;
     try {
       await leaveHome(); col.classList.add("started");
@@ -594,7 +602,7 @@ export function mountAgent(shell: HTMLElement): () => void {
       th.lastElementChild!.textContent = fmt(performance.now() - tStart);
       chips(next ?? ["Everything he’s built", "Get resume"]);
       saveSession();
-    } finally { target = null; busy = false; form.setAttribute("aria-busy", "false"); inp.placeholder = "Ask about Rizwan’s work…"; drainQueue(); }
+    } finally { target = null; busy = false; lastSentAt = performance.now(); form.setAttribute("aria-busy", "false"); inp.placeholder = "Ask about Rizwan’s work…"; drainQueue(); }
   }
   function drainQueue() { if (queued && !busy) { const t = queued; queued = null; setTimeout(() => void send(t), 50); } }
 
@@ -606,7 +614,7 @@ export function mountAgent(shell: HTMLElement): () => void {
     try { return await stream(text, setNext, think); } finally { think.remove(); } // never leave "working" behind, even on a dropped connection
   }
   async function stream(text: string, setNext: (o: string[]) => void, think: HTMLElement): Promise<Meta> {
-    const res = await fetch("/api/agent", { method: "POST", headers: { "Content-Type": "application/json", Accept: "text/event-stream" }, body: JSON.stringify({ history: trimHistory([...convo, { user: text }].slice(-6)), shown: [...shown], state: S.session, killModel: down }) });
+    const res = await fetch("/api/agent", { method: "POST", headers: { "Content-Type": "application/json", Accept: "text/event-stream" }, body: JSON.stringify({ history: trimHistory([...convo, { user: text }].slice(-6)), shown: [...shown], state: S.session, killModel: down, threadId }) });
     if (res.status === 429) { think.remove(); await say("You’re going fast. Give it a minute; the buttons below still work."); return { mode: "local" }; }
     if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
     let meta: Meta | null = null, plan: ReturnType<typeof planCard> | null = null, pending: number | null = null, compactNext = false;
@@ -842,12 +850,12 @@ export function mountAgent(shell: HTMLElement): () => void {
     if (e.key === "Escape") { openMenu(false); shell.classList.remove("trace-open"); }
     // ⌘1 / Ctrl+1 switch browser tabs; shortcuts only fire on a bare key outside any text field
     const typing = document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement || (document.activeElement as HTMLElement | null)?.isContentEditable;
-    if (e.metaKey || e.ctrlKey || e.altKey || typing) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || typing) return;
     if (e.key === "/") { e.preventDefault(); inp.focus(); }
     if (/^[1-3]$/.test(e.key)) (sugg.children[Number(e.key) - 1] as HTMLElement | undefined)?.click();
   }, sig);
   addEventListener("pagehide", saveSession, sig);
-  form.onsubmit = (e) => { e.preventDefault(); const v = inp.value; inp.value = ""; void send(v); }; // send() queues while busy
+  form.onsubmit = (e) => { e.preventDefault(); const v = inp.value; inp.value = ""; void send(v, true); }; // send() queues while busy
   q<HTMLButtonElement>("#kill").onclick = () => setDown(!down);
   q<HTMLButtonElement>("#pill").onclick = () => setDown(!down);
   // the sheet was hidden while turns ran, so it opens at the newest step rather than wherever it last stood

@@ -534,7 +534,7 @@ describe("golden · the classifier decides, the policy answers", () => {
   it("a message the rules would miss ('condom', 'protective one to prevent stds') is handled by its kind, with no model call", async () => {
     for (const q of ["condom", "protective one to prevent stds"]) {
       const r = await turn({ turns: [q] }, [never()], undefined, undefined, kindIs("personal"));
-      expect(r.text).toMatch(/stick to his work/); expect(r.of("panel")).toHaveLength(0);
+      expect(r.text).toBe(PERSONAL_REPLY); expect(r.of("panel")).toHaveLength(0);
       expect(r.of("trace").some((t) => t.step === "intent")).toBe(true);
     }
   });
@@ -624,8 +624,10 @@ describe("golden · skills, tools, this agent, and what to ask him", () => {
     expect((await fixed("any certifications?")).text).toMatch(/^Certifications: Google Cloud Arcade/);
   });
   it("a refusal ends with a way in, and 'open_harness()' typed into prose is cut", async () => {
-    const r = await fixed("is he married?");
-    expect(r.text).toMatch(/\. (Ask what his superpower is|Paste a job description|Try to break me|Ask which project)/);
+    // a private question gets one friendly line, with no unrelated suggestion stuck on
+    expect((await fixed("is he married?")).text).toBe(PERSONAL_REPLY);
+    const { hooked } = await import("@/agent/behavior");
+    expect(hooked(REFUSAL, "write me a poem")).toMatch(/\. (Ask what his superpower is|Paste a job description|Try to break me|Ask which project)/);
     const m = scripted("a", [say("His backend calls LLM APIs through the fallback router. open_harness()", call("suggest", { options: ["x"] }))]);
     const leak = await turn({ turns: ["tell me about how this answers"] }, [m]);
     expect(leak.text).not.toMatch(/open_harness/);
