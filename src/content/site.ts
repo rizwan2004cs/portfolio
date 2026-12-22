@@ -5,7 +5,7 @@ export const SITE = {
   // ≤ 160 characters: the name people search, what he does, where, and what the site holds
   description:
     "Portfolio of Mohammad Rizwan (Syed Mohammad Rizwan), an AI engineer in Bengaluru building reliable AI agents, RAG and full-stack apps. Projects and resume.",
-  /** when the content last changed: the sitemap's lastmod (a build date on every entry teaches Google to ignore it) */
-  updated: "2026-11-16",
+  /** when the content last changed: the sitemap's lastmod (a build date on every entry teaches Google to ignore it). Bump it in any PR that changes what a page says. */
+  updated: "2026-12-22",
   location: "Bangalore, Karnataka",
 } as const;
