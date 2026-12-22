@@ -48,7 +48,7 @@ export function startNudge(sig: { signal: AbortSignal }): () => void {
     el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "You can ask my agent");
     // a frosted layer over the page; the Agent button shows through it as a spotlight, the arrow and note sit on top
     el.innerHTML = `<div class="dim" data-x></div>
-      <a class="spot" href="/agent?new" style="left:${t.left}px;top:${t.top}px;width:${t.width}px;height:${t.height}px">Agent</a>
+      <a class="spot" href="/agent?new" rel="nofollow" style="left:${t.left}px;top:${t.top}px;width:${t.width}px;height:${t.height}px">Agent</a>
       <svg aria-hidden="true" width="${innerWidth}" height="${innerHeight}">
         <defs><filter id="nudge-rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs>
         <g filter="url(#nudge-rough)"><path class="arc" d="${arc}" pathLength="1"/><path class="streak" d="${streak}" pathLength="1"/><path class="head" d="${head}"/></g>
@@ -56,7 +56,7 @@ export function startNudge(sig: { signal: AbortSignal }): () => void {
       <div class="note" style="left:${Math.max(16, Math.min(sx - (narrow ? 90 : 160), innerWidth - (narrow ? 300 : 380)))}px;top:${sy + 14}px">
         <p class="hand">psst, you can ask my agent</p>
         <p class="sub">It answers from my work and shows every step it takes.</p>
-        <div class="acts"><a class="btn dark" href="/agent?new">Ask the agent <span class="arr">↗</span></a><button class="btn" type="button" data-x>Not now</button></div>
+        <div class="acts"><a class="btn dark" href="/agent?new" rel="nofollow">Ask the agent <span class="arr">↗</span></a><button class="btn" type="button" data-x>Not now</button></div>
       </div>`;
     document.body.appendChild(el);
     // the page underneath can't scroll or be clicked while this is open

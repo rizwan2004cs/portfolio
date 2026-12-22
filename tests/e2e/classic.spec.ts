@@ -130,6 +130,7 @@ test.describe("work pages and SEO", () => {
     for (const p of PROJECTS) expect(sm).toContain(`/work/${p.id}`);
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toContain("Disallow: /api/");
+    expect(robots).toContain("Disallow: /agent?");
     const og = await request.get("/opengraph-image");
     expect(og.status()).toBe(200);
     expect(og.headers()["content-type"]).toContain("image/png");

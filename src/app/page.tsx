@@ -50,7 +50,7 @@ export default function ClassicPage() {
               {LOOP.map((s, i) => <Fragment key={s}>{i > 0 && <span>→</span>}<span data-i={i}>{s}</span></Fragment>)}
             </div>
             <div className="cta">
-              <a className="btn dark" href="/agent?new">Talk to my agent <span className="arr">↗</span></a>
+              <a className="btn dark" href="/agent?new" rel="nofollow">Talk to my agent <span className="arr">↗</span></a>
               <Ext href="/resume.pdf">Resume</Ext>
               <Ext href={PROFILE.links.github}>GitHub</Ext>
               <Ext href={PROFILE.links.linkedin}>LinkedIn</Ext>
@@ -194,7 +194,7 @@ export default function ClassicPage() {
             <p className="cbig"><a href={`https://mail.google.com/mail/?view=cm&to=${PROFILE.links.email}`} target="_blank" rel="noopener" data-copy={PROFILE.links.email}>{PROFILE.links.email.split("@")[0]}<wbr />@{PROFILE.links.email.split("@")[1]}</a><span className="copied" role="status" aria-live="polite" /></p>
             <div className="cfwrap" dangerouslySetInnerHTML={{ __html: `<h3>Or leave a message</h3>${contactForm("classic")}` }} />
             <div className="cta" style={{ marginTop: "var(--s6)" }}>
-              <a className="btn dark" href="/agent?new">Or ask my agent <span className="arr">↗</span></a>
+              <a className="btn dark" href="/agent?new" rel="nofollow">Or ask my agent <span className="arr">↗</span></a>
               {PROFILE.links.phone && <Ext href={`https://wa.me/${PROFILE.links.phone.replace(/\D/g, "")}`}>WhatsApp</Ext>}
               <Ext href={PROFILE.links.github}>GitHub</Ext>
               <Ext href={PROFILE.links.linkedin}>LinkedIn</Ext>

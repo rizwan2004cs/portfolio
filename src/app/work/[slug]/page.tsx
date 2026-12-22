@@ -73,7 +73,7 @@ export default async function WorkPage({ params }: Params) {
           <h1>{p.title}</h1>
           <p className="lede">{p.oneLiner}</p>
           <div className="cta" style={{ marginTop: "var(--s6)" }}>
-            <a className="btn dark" href={`/agent?q=${encodeURIComponent(ask)}`}>Ask my agent about it <span className="arr">↗</span></a>
+            <a className="btn dark" href={`/agent?q=${encodeURIComponent(ask)}`} rel="nofollow">Ask my agent about it <span className="arr">↗</span></a>
             {p.links.live && <a className="btn" href={p.links.live} target="_blank" rel="noopener" title={/onrender\.com/.test(p.links.live) ? "Free-tier host: the first load can take about 30 seconds" : undefined}>Live{/onrender\.com/.test(p.links.live) && <small className="wake"> wakes in ~30s</small>} <span className="arr">↗</span></a>}
             {p.links.source && <a className="btn" href={p.links.source} target="_blank" rel="noopener">Source <span className="arr">↗</span></a>}
           </div>
