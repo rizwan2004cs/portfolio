@@ -182,8 +182,8 @@ export const classicRows = (projects: Project[]) =>
 function drawerOptions(p: Project, next?: Project) {
   const ask = p.sims?.length ? `How does ${p.title} handle failures?` : `Tell me about ${p.title}`;
   return `<div class="dopts"><span class="lbl">options</span>
-    <a class="btn ask" href="/agent?q=${encodeURIComponent(ask)}">${p.sims?.length ? "Ask the agent: how does it handle failures?" : `Ask the agent about ${esc(p.title)}`} <span class="arr">↗</span></a>
-    ${p.pipeline?.length ? `<a class="btn" href="/agent?q=${encodeURIComponent(`Internals of ${p.title}`)}">Internals in agent mode</a>` : ""}
+    <a class="btn ask" href="/agent?q=${encodeURIComponent(ask)}" rel="nofollow">${p.sims?.length ? "Ask the agent: how does it handle failures?" : `Ask the agent about ${esc(p.title)}`} <span class="arr">↗</span></a>
+    ${p.pipeline?.length ? `<a class="btn" href="/agent?q=${encodeURIComponent(`Internals of ${p.title}`)}" rel="nofollow">Internals in agent mode</a>` : ""}
     ${next ? `<button class="btn" data-next="${esc(next.id)}">Next: ${esc(next.title)} ↓</button>` : ""}</div>`;
 }
 
