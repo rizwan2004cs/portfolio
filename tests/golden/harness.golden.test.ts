@@ -716,8 +716,17 @@ describe("golden · resume, open source, spoken languages, higher degrees, mobil
   });
   it("'any open source contributions' counts his public repos and the merged upstream PR", async () => {
     const r = await fixed("any open source contributions");
-    expect(r.text).toMatch(/^9 of his 10 projects are public on GitHub, source included\. Upstream, his events list one merged pull request, for Prompt to Production \(ISTE NBKRIST\): built the event platform for the Paytm AI Workshop/);
-    expect(r.of("panel")[0].panel.kind).toBe("profile");
+    expect(r.text).toMatch(/^9 of his 10 projects are public on GitHub, source included\. Upstream, he has one merged pull request: the registration platform for ISTE NBKRIST’s Prompt to Production event/);
+    expect(r.text).toMatch(/built it for the organisers; he didn’t compete/);
+  });
+  it("Prompt to Production is a platform he built for the organisers, not an event he took part in", async () => {
+    const { EVENTS, SIDE } = await import("@/content/data");
+    expect(EVENTS.map((e) => e.title)).not.toContain("Prompt to Production");
+    expect(SIDE.find((s) => /Prompt to Production/.test(s.body))?.body).toMatch(/for the organisers; he didn’t compete/);
+    const r = await fixed("has he won anything?");
+    expect(r.text).not.toMatch(/Prompt to Production|Paytm/);
+    const all = await fixed("what events has he been to?");
+    expect(all.text).not.toMatch(/Prompt to Production/);
   });
   it("'what languages does he speak' says spoken ones aren't listed and names the programming ones", async () => {
     const r = await fixed("what languages does he speak");
