@@ -24,6 +24,8 @@ export const metadata: Metadata = {
   openGraph: { type: "profile", siteName: SITE.name, title: SITE.title, description: SITE.description, url: SITE.url, locale: "en_IN" },
   twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description },
   robots: { index: true, follow: true },
+  // Bing Webmaster Tools ownership; ChatGPT's web search reads Bing's index
+  verification: { other: { "msvalidate.01": "B465DF132253B5DB761BC3328B3C7F42" } },
 };
 
 export const viewport: Viewport = { themeColor: "#f9f8f5", width: "device-width", initialScale: 1 };
