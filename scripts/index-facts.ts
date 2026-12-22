@@ -34,15 +34,21 @@ const fresh = FACTS.filter((f) => !have.has(f.id));
 const stale = [...have].filter((id) => !FACTS.some((f) => f.id === id));
 console.log(`${FACTS.length} facts in source · ${have.size} in the index · ${fresh.length} to embed · ${stale.length} stale`);
 
-for (let i = 0; i < fresh.length; i += 32) {
-  const batch = fresh.slice(i, i + 32);
-  const vectors = await embed(batch.map((f) => f.text), "passage", key);
-  for (const [j, f] of batch.entries()) {
-    await sql`insert into facts (id, kind, project, text, embedding) values (${f.id}, ${f.kind}, ${f.project ?? null}, ${f.text}, ${vec(vectors[j])}::halfvec)
-              on conflict (id) do update set kind = excluded.kind, project = excluded.project, text = excluded.text, embedding = excluded.embedding, updated_at = now()`;
-  }
-  console.log(`embedded ${Math.min(i + 32, fresh.length)} of ${fresh.length}`);
-}
+// stale facts go first: a fact that is no longer true must not outlive an embeddings outage
 if (stale.length) await sql`delete from facts where id = any(${stale})`;
+// an embeddings outage must not block a deploy: what isn't embedded now is still missing next build, so it is retried then
+try {
+  for (let i = 0; i < fresh.length; i += 32) {
+    const batch = fresh.slice(i, i + 32);
+    const vectors = await embed(batch.map((f) => f.text), "passage", key);
+    for (const [j, f] of batch.entries()) {
+      await sql`insert into facts (id, kind, project, text, embedding) values (${f.id}, ${f.kind}, ${f.project ?? null}, ${f.text}, ${vec(vectors[j])}::halfvec)
+                on conflict (id) do update set kind = excluded.kind, project = excluded.project, text = excluded.text, embedding = excluded.embedding, updated_at = now()`;
+    }
+    console.log(`embedded ${Math.min(i + 32, fresh.length)} of ${fresh.length}`);
+  }
+} catch (e) {
+  console.warn(`⚠ embeddings unavailable (${e instanceof Error ? e.message : e}): new facts not embedded; the next build retries them`);
+}
 const [{ n }] = await sql`select count(*)::int as n from facts`;
 console.log(`index holds ${n} facts`);
