@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BotScene } from "@/components/BotScene";
 import { AgentIsland } from "@/components/AgentIsland";
 import { Intro } from "@/components/Intro";
 import { Header } from "@/components/Header";
@@ -32,6 +33,8 @@ export default function AgentPage() {
               <div className="homeb" id="home">
                 <div dangerouslySetInnerHTML={{ __html: homeIntro({ greet: "Hello.", role: `${EXPERIENCE[0].role}, ${EXPERIENCE[0].title}`, meta: "Bangalore" }) }} />
                 <div className="hslot" id="hslot">
+                  {/* stands on the message box and acts out the steps the trace lists */}
+                  <div className="botrow" id="botrow" aria-hidden="true"><span className="botsay" id="botsay" /><BotScene id="bot" /></div>
                   <form id="form" aria-busy="false" action="/">
                     <button type="button" className="plus" id="plus" aria-label="Tools" aria-expanded="false" aria-haspopup="menu">
                       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" /></svg>

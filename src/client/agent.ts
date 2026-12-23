@@ -1,5 +1,6 @@
 // Agent-mode controller: renders the conversation, consumes the AG-UI event stream from /api/agent,
 // and runs the zero-request paths (scripted tours, known intents) locally.
+import { actFor, mountBot } from "./bot";
 import { EXPERIENCE, PROFILE, PROJECTS } from "@/content/data";
 import type { Project } from "@/content/types";
 import { fitRows } from "@/agent/fit";
@@ -35,7 +36,7 @@ export function mountAgent(shell: HTMLElement): () => void {
   installImageHandling();
   const stopClock = startClock();
 
-  const col = q("#col"), feed = q("#feed"), sugg = q("#sugg"), traceEl = q("#trace"), form = q<HTMLFormElement>("#form"), inp = q<HTMLInputElement>("#inp");
+  const col = q("#col"), feed = q("#feed"), sugg = q("#sugg"), traceEl = q("#trace"), form = q<HTMLFormElement>("#form"), inp = q<HTMLInputElement>("#inp"), botrow = q("#botrow");
   // the mic shows only where the browser can listen; a spoken question gets its reply read back once
   const voice = mountVoice(document.querySelector<HTMLButtonElement>("#mic"), inp, (t) => void send(t));
   const RETURNING = store("rz_seen");
@@ -168,6 +169,9 @@ export function mountAgent(shell: HTMLElement): () => void {
     const ol = q("#events"); ol.appendChild(li); if (ol.children.length > 300) ol.firstChild!.remove(); ol.parentElement!.scrollTop = ol.parentElement!.scrollHeight;
   }
 
+  /* ---------- the robot on the message box: acts out the trace ---------- */
+  const bot = mountBot(botrow.querySelector("#bot"), { still: reduce, say: (line) => (botrow.querySelector("#botsay")!.textContent = line) });
+
   /* ---------- trace ---------- */
   // the pane scrolls, not the list: keep the newest step in view
   const followTrace = () => { const pane = traceEl.parentElement!; pane.scrollTop = pane.scrollHeight; };
@@ -191,6 +195,7 @@ export function mountAgent(shell: HTMLElement): () => void {
     const th = traceEl.querySelector<HTMLElement>(`li.th[data-turn="${turnNo}"].shut`); if (th) foldTurn(th, true);
     li.innerHTML = `<span class="d"></span><span class="k">${esc(step)}</span><span class="x">${esc(detail)}</span><span class="t">${fmt(performance.now() - tStart)}</span>`;
     traceEl.appendChild(li); followTrace();
+    const a = actFor(step, detail, level); if (a) bot.act(a);
   }
 
   /* ---------- panels ---------- */
@@ -483,7 +488,7 @@ export function mountAgent(shell: HTMLElement): () => void {
       await leaveHome(); col.classList.add("started");
       const bubble = add(`<div class="msg user"><div class="bubble">${esc(text)}</div></div>`);
       bubble.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
-      th = traceTurn(text);
+      th = traceTurn(text); bot.act("read");
       target = add('<div class="turn"><div class="ttext"></div></div>');
       let next: string[] | null = null, meta: Meta | null = null;
       turnSaid = []; turnShowed = [];
@@ -602,7 +607,7 @@ export function mountAgent(shell: HTMLElement): () => void {
       th.lastElementChild!.textContent = fmt(performance.now() - tStart);
       chips(next ?? ["Everything he’s built", "Get resume"]);
       saveSession();
-    } finally { target = null; busy = false; lastSentAt = performance.now(); form.setAttribute("aria-busy", "false"); inp.placeholder = "Ask about Rizwan’s work…"; drainQueue(); }
+    } finally { bot.act("done"); bot.act(down ? "offline" : "idle"); target = null; busy = false; lastSentAt = performance.now(); form.setAttribute("aria-busy", "false"); inp.placeholder = "Ask about Rizwan’s work…"; drainQueue(); }
   }
   function drainQueue() { if (queued && !busy) { const t = queued; queued = null; setTimeout(() => void send(t), 50); } }
 
@@ -625,7 +630,7 @@ export function mountAgent(shell: HTMLElement): () => void {
       if (e.type === "trace") tr(e.level, e.step, e.detail);
       else if (e.type === "state") { setState({ session: e.state, focus: (e.state.focus as string | null) ?? S.focus }); rememberVisit(e.state); }
       else if (e.type === "text") await say(e.text);
-      else if (e.type === "live") liveGrow(e.id, e.delta);
+      else if (e.type === "live") { bot.act("type"); liveGrow(e.id, e.delta); }
       else if (e.type === "live_end") await liveEnd(e.id, e.text);
       else if (e.type === "tool") {
         if (e.name === "suggest") return;
@@ -741,7 +746,7 @@ export function mountAgent(shell: HTMLElement): () => void {
       <div class="cards">${cards.map((c, i) => `<button class="card2 ${c.cls || ""} ${(fromLinkedIn && c.k === "hire") || (fromGitHub && c.k === "eng") ? "hl" : ""}" data-k="${esc(c.k)}" style="animation-delay:${80 + i * 50}ms"><b>${esc(c.b)}<span>↗</span></b><small>${esc(c.s)}</small></button>`).join("")}</div>
       <nav class="home-ssr-links" aria-label="Projects">${PROJECTS.map((p) => `<a href="/work/${esc(p.id)}">${esc(p.title)}</a>`).join("")}<a href="/">Classic site</a></nav>
     </div>`);
-    q("#hslot").appendChild(form); q(".composer").classList.add("hidden");
+    q("#hslot").append(botrow, form); q(".composer").classList.add("hidden");
     home.querySelectorAll<HTMLButtonElement>("[data-q]").forEach((b) => (b.onclick = () => void send(b.dataset.q!)));
     home.querySelectorAll<HTMLButtonElement>("[data-k]").forEach((b) => (b.onclick = () => void startCard(b.dataset.k!)));
     store("rz_seen", "1");
@@ -749,7 +754,7 @@ export function mountAgent(shell: HTMLElement): () => void {
   async function leaveHome() {
     const home = document.getElementById("home"); if (!home) return;
     home.classList.add("leaving"); await wait(180); home.remove();
-    col.classList.remove("home"); q(".composer").prepend(q(".row2")); q(".composer").appendChild(form); q(".composer").classList.remove("hidden");
+    col.classList.remove("home"); q(".composer").prepend(q(".row2")); q(".composer").append(botrow, form); q(".composer").classList.remove("hidden");
   }
   async function startCard(k: string) {
     if (k.startsWith("resume:")) return send(`Open ${P.get(k.slice(7))!.title}`);
@@ -812,7 +817,7 @@ export function mountAgent(shell: HTMLElement): () => void {
     });
     col.querySelectorAll<HTMLElement>(".panel").forEach(wirePanel);
     wireAnswer(col);
-    q(".composer").prepend(q(".row2")); q(".composer").appendChild(form); q(".composer").classList.remove("hidden");
+    q(".composer").prepend(q(".row2")); q(".composer").append(botrow, form); q(".composer").classList.remove("hidden");
     col.lastElementChild?.scrollIntoView({ block: "end" }); chips(["Everything he’s built", "How does this site work?", "Get resume"]);
     setState({ onScreen: [...shown].filter((x) => !x.includes(":")) });
   }
@@ -901,5 +906,5 @@ export function mountAgent(shell: HTMLElement): () => void {
   else setTimeout(() => inp.focus({ preventScroll: true }), 300);
   void feed;
 
-  return () => { ac.abort(); stopClock(); delete shell.dataset.mounted; };
+  return () => { ac.abort(); bot.stop(); stopClock(); delete shell.dataset.mounted; };
 }

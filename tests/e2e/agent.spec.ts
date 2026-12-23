@@ -394,3 +394,66 @@ test.describe("writing", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 });
+
+test.describe("pixel robot", () => {
+  test("home: it plays the hero line, losing the first model and moving to the second, and the page still fits", async ({ page }) => {
+    await page.goto("/");
+    const bot = page.locator("#herobot");
+    await expect(bot).toHaveAttribute("data-act", "fallback", { timeout: 15_000 });
+    await expect(bot).toHaveAttribute("data-broken", "");
+    await expect(bot).toHaveAttribute("data-act", "idle", { timeout: 15_000 });
+    await expect(bot).not.toHaveAttribute("data-broken", "");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    // beside or below the buttons, never over them
+    const [b, c] = [(await bot.boundingBox())!, (await page.locator(".chero .cta").boundingBox())!];
+    const last = (await page.locator(".chero .cta a").last().boundingBox())!;
+    expect(b.y >= c.y + c.height || b.x >= last.x + last.width).toBe(true);
+  });
+
+  test("agent: it acts out the run, stays with the message box, and survives a new session", async ({ page }) => {
+    await page.goto("/agent");
+    await expect(page.locator("#hslot #bot")).toBeVisible();
+    await page.fill("#inp", "What is PACK?");
+    await page.press("#inp", "Enter");
+    // this suite has no model key, so the honest scene is the offline one
+    await expect(page.locator("#botsay")).toContainText("model offline", { timeout: 15_000 });
+    await expect(page.locator(".composer #bot")).toBeVisible();
+    await expect(page.locator("#bot")).toHaveAttribute("data-act", "idle", { timeout: 15_000 });
+    await expect(page.locator("#botsay")).toHaveText("");
+    await page.click("#newbtn");
+    await expect(page.locator("#hslot #bot")).toBeVisible();
+  });
+
+  test("it leaves its desk on scroll and walks along with the cursor, or with the scroll on a phone", async ({ page, isMobile }) => {
+    await page.goto("/");
+    await expect(page.locator("#classic[data-mounted]")).toBeAttached();
+    const walker = page.locator("#walker"), left = async () => (await walker.boundingBox())!.x;
+    await expect(walker).toBeHidden();
+    await page.evaluate(() => scrollTo({ top: 900, behavior: "instant" }));
+    await expect(walker).toBeVisible();
+    await expect(page.locator("#herobot .me")).toBeHidden(); // one robot, not two
+    const width = page.viewportSize()!.width;
+    if (isMobile) await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+    else await page.mouse.move(width - 100, 300);
+    await expect.poll(left, { timeout: 10_000 }).toBeGreaterThan(width * 0.75);
+    if (!isMobile) { await page.mouse.move(120, 300); await expect.poll(left, { timeout: 10_000 }).toBeLessThan(width * 0.25); }
+    await expect(walker).not.toHaveAttribute("data-walk", "");
+    // on a phone it ducks below the edge once the scroll stops, so it never sits on the text
+    if (isMobile) await expect.poll(async () => (await walker.boundingBox())!.y).toBeGreaterThanOrEqual(page.viewportSize()!.height);
+    expect(await walker.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await expect(walker).toBeHidden();
+    await expect(page.locator("#herobot .me")).toBeVisible();
+  });
+
+  test("reduced motion: it stands still", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.waitForTimeout(3000);
+    await expect(page.locator("#herobot")).toHaveAttribute("data-act", "idle");
+    expect(await page.locator("#herobot .eyes").evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
+    await page.evaluate(() => scrollTo({ top: 900, behavior: "instant" }));
+    await expect(page.locator("#walker")).toBeHidden();
+  });
+});

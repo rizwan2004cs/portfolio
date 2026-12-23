@@ -1,8 +1,10 @@
 // Classic-mode behaviour on top of fully server-rendered content: one-open accordion, hover peek, hero loop line.
 import { projectById } from "@/content/data";
 import { esc, img } from "@/render/html";
+import { type Act, mountBot } from "./bot";
 import { wireContactForms } from "./contact";
 import { startNudge } from "./nudge";
+import { mountWalker } from "./walker";
 import { fine, installImageHandling, readShortlist, reduce, runSim, startClock, wireArch, writeShortlist } from "./shared";
 
 export function mountClassic(root: HTMLElement): () => void {
@@ -80,16 +82,21 @@ export function mountClassic(root: HTMLElement): () => void {
   /* hero line: one real pipeline replays; the primary model drops and the fallback takes over */
   const loop = root.querySelector<HTMLElement>("#loop");
   const items = loop ? [...loop.querySelectorAll<HTMLElement>("[data-i]")] : [];
+  // the robot below the line acts out the step the line is on
+  const bot = mountBot(root.querySelector("#herobot"), { still: reduce, hold: 0 });
+  const ACTS: Act[] = ["read", "shelf", "type", "fallback", "check", "done", "idle"];
   let k = 0;
   const tick = () => {
+    bot.act(ACTS[k]);
     items.forEach((el) => { const i = Number(el.dataset.i); el.className = i < k ? (i === 2 ? "x" : i === 3 ? "fbk" : "on") : i === k ? "on" : "dim"; });
     k = (k + 1) % (items.length + 2);
   };
   tick();
-  if (!reduce && items.length) timers.push(window.setInterval(tick, 700));
+  if (!reduce && items.length) timers.push(window.setInterval(tick, 1200));
 
   const stopSnake = startSnake(root);
   const stopNudge = startNudge(sig);
+  const stopWalker = mountWalker(document.getElementById("walker"), root.querySelector("#herobot"));
   // scroll-spy: the header link for the section under the reading line is marked current
   const links = [...document.querySelectorAll<HTMLAnchorElement>(".secnav a[data-sec]")];
   const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
@@ -109,7 +116,7 @@ export function mountClassic(root: HTMLElement): () => void {
     });
   }, sig));
 
-  return () => { ac.abort(); stopClock(); stopSnake(); stopNudge(); spy.disconnect(); timers.forEach(clearInterval); cancelAnimationFrame(raf); delete root.dataset.mounted; };
+  return () => { ac.abort(); stopClock(); stopSnake(); stopNudge(); stopWalker(); bot.stop(); spy.disconnect(); timers.forEach(clearInterval); cancelAnimationFrame(raf); delete root.dataset.mounted; };
 }
 
 /** Box around an element's rendered text and buttons, not its full-width block box. */
@@ -133,7 +140,10 @@ function startSnake(root: HTMLElement): () => void {
     const f = root.getBoundingClientRect(), text = [...hero.querySelectorAll("h1, .sub, .loopline, .cta")].map(textRect);
     const left = Math.ceil((Math.max(...text.map((r) => r.right)) - f.left + 40) / C);
     const right = Math.floor((f.width - 40) / C) - 1, top = Math.ceil((hero.getBoundingClientRect().top - f.top + 40) / C);
-    const bottom = Math.floor((hero.getBoundingClientRect().bottom - f.top - 40) / C) - 1;
+    let bottom = Math.floor((hero.getBoundingClientRect().bottom - f.top - 40) / C) - 1;
+    // the robot has the bottom right corner; the snake keeps to the space above it
+    const scene = hero.querySelector(".herobot")?.getBoundingClientRect();
+    if (scene && getComputedStyle(hero.querySelector(".herobot")!).position === "absolute") bottom = Math.min(bottom, Math.floor((scene.top - f.top - 20) / C) - 1);
     return { left, right, top, bottom, ok: right - left >= 8 && bottom - top >= 8 };
   };
   let b = box();
