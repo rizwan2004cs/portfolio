@@ -1,7 +1,8 @@
 "use client";
 import { useEffect } from "react";
+import { BotWalker } from "./BotScene";
 
-/** Mounts the classic-page behaviour onto the server-rendered content. Renders nothing itself. */
+/** Mounts the classic-page behaviour onto the server-rendered content. Its one element is the robot that walks along. */
 export function ClassicIsland() {
   useEffect(() => {
     let cleanup: (() => void) | undefined, gone = false;
@@ -11,5 +12,5 @@ export function ClassicIsland() {
     });
     return () => { gone = true; cleanup?.(); };
   }, []);
-  return null;
+  return <BotWalker />;
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
+import { BotScene } from "@/components/BotScene";
 import { ClassicIsland } from "@/components/ClassicIsland";
 import { Header } from "@/components/Header";
 import { ClassicIntro } from "@/components/Intro";
@@ -55,6 +56,8 @@ export default function ClassicPage() {
               <Ext href={PROFILE.links.github}>GitHub</Ext>
               <Ext href={PROFILE.links.linkedin}>LinkedIn</Ext>
             </div>
+            {/* the line above, acted out: it reads, looks things up, loses the first model and moves to the second */}
+            <BotScene id="herobot" className="herobot" />
             <a className="scrollcue" href="#about" aria-label="Scroll to about"><span />scroll</a>
           </section>
 

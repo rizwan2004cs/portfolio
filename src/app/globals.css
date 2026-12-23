@@ -997,3 +997,54 @@ details.cite > .panel { border:0; margin:0; }
 .post section p { margin-top:var(--s4); max-width:66ch; font-size:17px; line-height:28px; color:var(--soft); }
 .post pre { margin-top:var(--s5); padding:var(--s4) var(--s5); overflow-x:auto; background:var(--panel); border:1px solid var(--line); font:400 13px/21px var(--f-mono); color:var(--ink); }
 @media (hover:hover) and (pointer:fine) { .writing .posts h2 a:hover { color:var(--accent); } }
+
+/* the pixel robot (BotScene): data-act says what it is doing, client/bot.ts sets it */
+.bot { --x:31px; --walk:0ms; display:block; flex:none; width:208px; aspect-ratio:104/26; shape-rendering:crispEdges; overflow:visible; }
+.bot .ink { fill:var(--ink); } .bot .face { fill:var(--bg); } .bot .accent { fill:var(--accent); } .bot .book { fill:var(--field); } .bot .floor { fill:var(--edge); }
+.bot .me { transform:translate(var(--x), 20px); transition:transform var(--walk) linear; }
+.bot .scr { fill:#3a3935; } .bot .ln, .bot .dead { fill:var(--bg); visibility:hidden; }
+.bot .it, .bot .reach, .bot .legs2 { visibility:hidden; }
+.bot[data-act="idle"] .mug, .bot[data-act="read"] .paper, .bot:is([data-act="shelf"], [data-act="offline"]) .tome, .bot[data-act="check"] .glass { visibility:visible; }
+/* the desk in use lights up; a failed one goes red with a cross */
+.bot[data-act="type"] .desk-a .scr, .bot[data-act="fallback"] .desk-b .scr, .bot[data-broken]:is([data-act="check"], [data-act="done"]) .desk-b .scr, .bot:not([data-broken]):is([data-act="check"], [data-act="done"]) .desk-a .scr { fill:var(--accent); }
+.bot[data-act="type"] .desk-a .ln, .bot[data-act="fallback"] .desk-b .ln, .bot[data-broken]:is([data-act="check"], [data-act="done"]) .desk-b .ln, .bot:not([data-broken]):is([data-act="check"], [data-act="done"]) .desk-a .ln { visibility:visible; }
+.bot[data-broken] .desk-a .scr, .bot[data-act="offline"] .desk .scr { fill:var(--err); }
+.bot[data-broken] .desk-a .dead, .bot[data-act="offline"] .desk .dead { visibility:visible; }
+.bot[data-walk] .it { visibility:hidden; }
+.bot:is([data-act="type"], [data-act="fallback"]):not([data-walk]) .arms { visibility:hidden; }
+.bot:is([data-act="type"], [data-act="fallback"]):not([data-walk]) .r1 { visibility:visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .bot .eyes { transform-box:fill-box; transform-origin:50% 50%; animation:botBlink 4.2s steps(1) infinite; }
+  .bot[data-walk] .legs1 { animation:botOff .24s steps(1) infinite; } .bot[data-walk] .legs2 { animation:botOn .24s steps(1) infinite; }
+  .bot:is([data-act="type"], [data-act="fallback"]):not([data-walk]) .r1 { animation:botOff .22s steps(1) infinite; }
+  .bot:is([data-act="type"], [data-act="fallback"]):not([data-walk]) .r2 { animation:botOn .22s steps(1) infinite; }
+  .bot[data-act="type"] .desk-a .ln, .bot[data-act="fallback"] .desk-b .ln { animation:botLine .66s steps(1) infinite; }
+  .bot .l2 { animation-delay:.1s !important; } .bot .l3 { animation-delay:.2s !important; }
+  .bot[data-act="idle"]:not([data-walk]) .steam { animation:botOff 1.6s steps(1) infinite; }
+  .bot[data-act="done"] .hop { animation:botHop .36s steps(2) 2; }
+}
+@keyframes botBlink { 0%, 100% { transform:none; } 96% { transform:scaleY(.01); } }
+@keyframes botOn { 0% { visibility:hidden; } 50% { visibility:visible; } }
+@keyframes botOff { 0% { visibility:visible; } 50% { visibility:hidden; } }
+@keyframes botLine { 0% { visibility:hidden; } 40% { visibility:visible; } }
+@keyframes botHop { 50% { transform:translateY(-3px); } }
+/* home: the bottom right of the hero, or under the buttons when there is no room beside them */
+.herobot { width:312px; max-width:100%; margin-top:var(--s8); }
+.chero { position:relative; }
+@media (min-width:1140px) { .chero > .herobot { position:absolute; right:0; bottom:var(--s10); margin:0; } }
+/* agent: standing on the message box, which is its floor */
+.botrow { max-width:720px; margin:0 auto; display:flex; align-items:flex-end; justify-content:space-between; gap:var(--s3); pointer-events:none; }
+.botrow .bot { margin-bottom:-2px; margin-right:var(--s4); } .botrow .floor { visibility:hidden; }
+.botsay { min-width:0; padding-bottom:var(--s2); font:400 12px/16px var(--f-mono); color:var(--muted); }
+.hslot .botrow { max-width:none; margin-top:calc(-1 * var(--s8)); }
+@media (max-width:600px) { .hslot .botrow { margin-top:calc(-1 * var(--s3)); } .botrow .bot { margin-right:0; } }
+/* a phone with its keyboard open has no room to spare */
+@media (max-height:520px) { .composer .botrow { display:none; } }
+/* the robot that walks along: bottom edge of the screen, never in the way of a click */
+.walker { position:fixed; left:0; bottom:0; z-index:20; width:54px; aspect-ratio:18/23; pointer-events:none; visibility:hidden; opacity:0; transition:opacity var(--mid) var(--ease), translate var(--slow) var(--ease); }
+.walker[data-duck] { translate:0 110%; }
+.walker[data-out] { visibility:visible; opacity:1; }
+.bot[data-away] .me { display:none; }
+@media (max-width:900px) { .walker { width:36px; } }
+@media (prefers-reduced-motion:reduce) { .walker { display:none; } }
+@media print { .walker { display:none; } }
