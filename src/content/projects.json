@@ -553,7 +553,7 @@
       "oneLiner": "Learn Malayalam and Kannada through Tamil, with pronunciation scored by voice.",
       "team": "Solo",
       "facts": [
-        "Whisper transcribes the learner; a normalised edit-distance score turns it into 0–100.",
+        "Whisper transcribes the learner; a normalised edit distance turns that into a score out of 100.",
         "An AI tutor and quiz generation run on Groq Llama 3.3 70B.",
         "8 modules and 140 vocabulary entries with native script, transliteration and the Tamil cognate."
       ],
@@ -615,7 +615,7 @@
       "oneLiner": "An emotional companion that answers in verse, the way he would, after chatbots never felt like company.",
       "team": "Solo",
       "facts": [
-        "Three model steps: classify the message into one of 13 emotional modes, write a verse with that mode's own prompt, then add an English translation.",
+        "Three model steps: classify the message into one of 12 emotional modes, write a verse with that mode's own prompt, then add an English translation.",
         "An unclear or unknown mode falls back to Safeguard mode, and a flat “I’m fine” is read as hidden hurt, not as fine.",
         "Nine South Asian languages and scripts (Hindi-Urdu by default, Tamil, Telugu, Bengali and more) with a tone picker; signed-in visitors keep a verse history.",
         "He built it on Lovable, an AI app builder; it is live at your-souls-echo.lovable.app."

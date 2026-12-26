@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ClassicIsland } from "@/components/ClassicIsland";
 import { Header } from "@/components/Header";
 import { PROJECTS, projectById } from "@/content/data";
+import { STORIES } from "@/content/stories";
 import type { Project } from "@/content/types";
 import { SITE } from "@/content/site";
 import { archBlock, diagramSize, esc, factsHtml, img } from "@/render/html";
@@ -78,6 +79,7 @@ export default async function WorkPage({ params }: Params) {
             {p.links.source && <a className="btn" href={p.links.source} target="_blank" rel="noopener">Source <span className="arr">↗</span></a>}
           </div>
           <div id="cwork" dangerouslySetInnerHTML={{ __html: body }} />
+          {STORIES[p.id] && <div className="story">{STORIES[p.id].map((s) => <section key={s.h}><h2>{s.h}</h2>{s.p.map((t) => <p key={t}>{t}</p>)}</section>)}</div>}
           {/* who built it, in words: the page says his name, not just the title bar */}
           <p className="byline">Built by <a href="/" rel="author">Syed Mohammad Rizwan</a>, AI engineer in Bengaluru, in {p.year}. {p.team}.</p>
           <nav className="related" aria-label="Related projects">
