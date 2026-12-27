@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: SITE.url, lastModified: updated, changeFrequency: "monthly", priority: 1, images: [`${SITE.url}/img/portrait.jpg`] },
     { url: `${SITE.url}/agent`, lastModified: updated, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE.url}/resume.pdf`, lastModified: updated, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE.url}/films`, lastModified: updated, changeFrequency: "yearly", priority: 0.5 },
     { url: `${SITE.url}/writing`, lastModified: updated, changeFrequency: "monthly", priority: 0.7 },
     ...POSTS.map((p) => ({ url: `${SITE.url}/writing/${p.slug}`, lastModified: new Date(p.date), changeFrequency: "yearly" as const, priority: 0.7 })),

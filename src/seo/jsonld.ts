@@ -30,7 +30,7 @@ export const person: Person = {
   homeLocation: { "@type": "City", name: "Bengaluru", alternateName: "Bangalore" },
   knowsAbout: ["AI agents", "Multi-agent systems", "LangGraph", "Retrieval-augmented generation", "Voice agents", "Python", "FastAPI", "TypeScript", "Next.js", "Azure"],
   // every profile that is him: the links search engines use to join them into one person
-  sameAs: [PROFILE.links.github, PROFILE.links.linkedin],
+  sameAs: [PROFILE.links.github, PROFILE.links.linkedin, "https://mohammad-rizwan.tech"],
   mainEntityOfPage: SITE.url,
 };
 
@@ -40,7 +40,7 @@ export const siteGraph: WithContext<WebSite> = {
   "@id": `${SITE.url}/#website`,
   url: SITE.url,
   name: SITE.name,
-  alternateName: ["Mohammad Rizwan", "mohammad-rizwan.tech"],
+  alternateName: ["Mohammad Rizwan", "mohammad-rizwan.com", "mohammad-rizwan.tech"],
   description: SITE.description,
   inLanguage: "en",
   publisher: { "@id": PERSON_ID },

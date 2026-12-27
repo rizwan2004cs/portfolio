@@ -107,7 +107,7 @@ test.describe("work pages and SEO", () => {
       expect(res?.status()).toBe(200);
       await expect(page.locator("h1")).toHaveText(p.title);
       await expect(page).toHaveTitle(new RegExp(p.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://mohammad-rizwan.tech/work/${p.id}`);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://mohammad-rizwan.com/work/${p.id}`);
       const figs = page.locator(".dgfig img");
       await expect(figs).toHaveCount(p.diagrams?.length ?? 0);
       for (const img of await figs.all()) {
@@ -126,7 +126,7 @@ test.describe("work pages and SEO", () => {
 
   test("sitemap, robots and OG image", async ({ request }) => {
     const sm = await (await request.get("/sitemap.xml")).text();
-    expect(sm).toContain("https://mohammad-rizwan.tech/agent");
+    expect(sm).toContain("https://mohammad-rizwan.com/agent");
     for (const p of PROJECTS) expect(sm).toContain(`/work/${p.id}`);
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toContain("Disallow: /api/");

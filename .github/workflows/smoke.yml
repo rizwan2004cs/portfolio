@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      URL: ${{ vars.SITE_URL || 'https://mohammad-rizwan.tech' }}
+      URL: ${{ vars.SITE_URL || 'https://mohammad-rizwan.com' }}
     steps:
       - name: Live pages answer 200
         run: |

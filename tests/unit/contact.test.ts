@@ -68,7 +68,7 @@ describe("contact email", () => {
     expect(e.html).not.toContain("<script>"); expect(e.html).not.toContain("<img src=x");
     expect(e.html).toContain("&lt;img src=x");
     expect(e.html).toContain("mailto:eve@example.com?subject="); // Gmail fills To only from a plain address
-    expect(e.subject).toBe("New message from Eve <script> · mohammad-rizwan.tech");
+    expect(e.subject).toBe("New message from Eve <script> · mohammad-rizwan.com");
     expect(e.text).toContain("second line");
   });
 });

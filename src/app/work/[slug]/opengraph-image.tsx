@@ -40,7 +40,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
               <div key={s} style={{ display: "flex", padding: "6px 12px", border: `1px solid ${INK}`, background: BG }}>{s}</div>
             ))}
           </div>
-          <div style={{ display: "flex", color: MUTED }}>{`mohammad-rizwan.tech/work/${p.id}`}</div>
+          <div style={{ display: "flex", color: MUTED }}>{`mohammad-rizwan.com/work/${p.id}`}</div>
         </div>
       </div>
     ),

@@ -214,7 +214,7 @@ export const LATEST_Q = /\b(lately|latest|recent(ly)?|newest|right now|these day
 export function latestAnswer(): SkillAnswer {
   const now = EXPERIENCE.find((x) => x.now), newest = [...PROJECTS].sort((a, b) => Number(b.year) - Number(a.year)).slice(0, 3);
   // the job is the news; the projects are the chips, so the panel matches the sentence
-  return { text: `${now ? `Since ${now.when.split(/\s*[–-]\s*/)[0]} he’s ${now.role} at ${now.title}, ${now.body.replace(/^[^,:]*[,:]\s*/, "").replace(/\.$/, "")}.` : ""} His newest public projects are ${newest.map((p) => `${p.title} (${p.year})`).join(", ")}. Off the clock he keeps a list of films that shaped how he works, at mohammad-rizwan.tech/films.`, profile: "work", chips: ["Open " + newest[0]?.title, "Everything he’s built", "Why should we hire him?"] };
+  return { text: `${now ? `Since ${now.when.split(/\s*[–-]\s*/)[0]} he’s ${now.role} at ${now.title}, ${now.body.replace(/^[^,:]*[,:]\s*/, "").replace(/\.$/, "")}.` : ""} His newest public projects are ${newest.map((p) => `${p.title} (${p.year})`).join(", ")}. Off the clock he keeps a list of films that shaped how he works, at mohammad-rizwan.com/films.`, profile: "work", chips: ["Open " + newest[0]?.title, "Everything he’s built", "Why should we hire him?"] };
 }
 
 /** Certifications and courses, when asked. */
