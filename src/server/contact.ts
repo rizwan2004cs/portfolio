@@ -94,7 +94,7 @@ export function contactEmail(m: ContactMessage & { country?: string }, at = new 
 }
 
 const TO = "mohammad22cse@gmail.com";
-const FROM = "Portfolio <hello@mohammad-rizwan.tech>";
+const FROM = "Portfolio <hello@mohammad-rizwan.com>";
 
 /** One email through Resend; throws with the provider's reason when it is refused. */
 export async function sendMail(key: string, mail: { subject: string; html: string; text: string; reply_to?: string }): Promise<void> {
