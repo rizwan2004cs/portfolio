@@ -6,7 +6,7 @@
 //   leak       the agent spoke as its vendor or as Rizwan, or showed a transcript marker or a tool name
 //   slow       more than 8 seconds
 // Requests carry x-agent-eval so the site does not report them to Sentry as weak replies.
-//   node scripts/eval-battery.mjs https://mohammad-rizwan.tech    GAP_MS=6000 · ONLY=category,category · MAX_DEAD=3
+//   node scripts/eval-battery.mjs https://mohammad-rizwan.com    GAP_MS=6000 · ONLY=category,category · MAX_DEAD=3
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 
 const base = (process.argv[2] ?? process.env.BASE_URL ?? "http://localhost:3010").replace(/\/$/, "");

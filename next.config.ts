@@ -23,8 +23,10 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/classic", destination: "/", permanent: true },
-      // one address for every page: www would otherwise be a second copy of the whole site
-      { source: "/:path*", has: [{ type: "host", value: "www.mohammad-rizwan.tech" }], destination: "https://mohammad-rizwan.tech/:path*", permanent: true },
+      // one address for every page: www and the retired .tech domain would otherwise be second copies of the whole site
+      { source: "/:path*", has: [{ type: "host", value: "www.mohammad-rizwan.com" }], destination: "https://mohammad-rizwan.com/:path*", permanent: true },
+      { source: "/:path*", has: [{ type: "host", value: "mohammad-rizwan.tech" }], destination: "https://mohammad-rizwan.com/:path*", permanent: true },
+      { source: "/:path*", has: [{ type: "host", value: "www.mohammad-rizwan.tech" }], destination: "https://mohammad-rizwan.com/:path*", permanent: true },
     ];
   },
 };

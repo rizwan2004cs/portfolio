@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      URL: ${{ vars.SITE_URL || 'https://mohammad-rizwan.tech' }}
+      URL: ${{ vars.SITE_URL || 'https://mohammad-rizwan.com' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

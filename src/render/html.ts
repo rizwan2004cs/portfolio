@@ -135,8 +135,8 @@ export function profilePart(pr: Profile, focus?: string) {
  *  project), figures in bold. Every word is its own span so the answer can fade in word by word. Escapes everything. */
 const TITLES = [...PROJECTS].sort((a, b) => b.title.length - a.title.length);
 const TOKEN = new RegExp(`(${TITLES.map((p) => p.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})|((?:\\$|₹)?\\d[\\d,]*(?:\\.\\d+)?(?:%|k\\b|\\+)?)`, "g");
-/** "mohammad-rizwan.tech/films" or "/films" in an answer becomes a link to it. */
-const SITE_PATH = /(?:https?:\/\/)?(?:www\.)?mohammad-rizwan\.tech(\/(?!\/)[\w-]*(?:\/[\w-]+)*\/?)?|(?<![\w/])(\/(?:films|agent|resume\.pdf|work\/[\w-]+))\b/g;
+/** "mohammad-rizwan.com/films" or "/films" in an answer becomes a link to it. */
+const SITE_PATH = /(?:https?:\/\/)?(?:www\.)?mohammad-rizwan\.(?:com|tech)(\/(?!\/)[\w-]*(?:\/[\w-]+)*\/?)?|(?<![\w/])(\/(?:films|agent|resume\.pdf|work\/[\w-]+))\b/g;
 // a project's live or source URL named in an answer ("live at finboom-cyan.vercel.app") becomes the same link its panel has
 const LINK_BY_HOST = new Map(PROJECTS.flatMap((p) => Object.values(p.links ?? {})).map((u) => [u.replace(/^https?:\/\//, "").replace(/\/$/, ""), u]));
 const PROJECT_LINK = new RegExp([...LINK_BY_HOST.keys()].sort((a, b) => b.length - a.length).map((h) => h.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("|"), "g");

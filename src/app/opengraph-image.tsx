@@ -23,7 +23,7 @@ export default async function OgImage() {
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "64px 0 64px 72px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 24, color: MUTED }}>
             <div style={{ width: 12, height: 12, background: OK }} />
-            mohammad-rizwan.tech
+            mohammad-rizwan.com
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 30, color: MUTED, letterSpacing: 1 }}>SYED</div>

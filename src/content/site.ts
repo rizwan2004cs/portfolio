@@ -1,5 +1,5 @@
 export const SITE = {
-  url: "https://mohammad-rizwan.tech",
+  url: "https://mohammad-rizwan.com",
   name: "Syed Mohammad Rizwan",
   title: "Syed Mohammad Rizwan — AI Engineer in Bengaluru",
   // ≤ 160 characters: the name people search, what he does, where, and what the site holds

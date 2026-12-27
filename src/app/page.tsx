@@ -203,7 +203,7 @@ export default function ClassicPage() {
               <Ext href={PROFILE.links.linkedin}>LinkedIn</Ext>
               <Ext href="/resume.pdf">Resume</Ext>
             </div>
-            <p className="fine">{PROFILE.name} · AI engineer · {PROFILE.location} · mohammad-rizwan.tech</p>
+            <p className="fine">{PROFILE.name} · AI engineer · {PROFILE.location} · mohammad-rizwan.com</p>
           </section>
         </div>
       </main>
