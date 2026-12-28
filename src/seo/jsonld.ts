@@ -46,12 +46,15 @@ export const siteGraph: WithContext<WebSite> = {
   publisher: { "@id": PERSON_ID },
 };
 
+/** Google's ProfilePage rich result rejects a date-only dateModified; it wants a full ISO 8601 datetime with an offset. */
+export const asIsoDateTime = (day: string): string => `${day}T00:00:00+05:30`;
+
 export const profilePage = (path: string): WithContext<ProfilePage> => ({
   "@context": "https://schema.org",
   "@type": "ProfilePage",
   url: SITE.url + path,
   name: SITE.title,
-  dateModified: SITE.updated,
+  dateModified: asIsoDateTime(SITE.updated),
   inLanguage: "en",
   isPartOf: { "@id": `${SITE.url}/#website` },
   mainEntity: person,
