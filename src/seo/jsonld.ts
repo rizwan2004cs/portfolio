@@ -7,6 +7,9 @@ import { SITE } from "@/content/site";
 const PERSON_ID = `${SITE.url}/#person`;
 const CURRENT = EXPERIENCE.find((x) => x.now) ?? EXPERIENCE[0];
 
+/** Google wants a time and zone on these fields: a bare date is reported as an invalid datetime. */
+const dateTime = (day: string) => `${day}T00:00:00+05:30`;
+
 export const person: Person = {
   "@type": "Person",
   "@id": PERSON_ID,
@@ -51,7 +54,7 @@ export const profilePage = (path: string): WithContext<ProfilePage> => ({
   "@type": "ProfilePage",
   url: SITE.url + path,
   name: SITE.title,
-  dateModified: SITE.updated,
+  dateModified: dateTime(SITE.updated),
   inLanguage: "en",
   isPartOf: { "@id": `${SITE.url}/#website` },
   mainEntity: person,
@@ -92,7 +95,7 @@ export const blogPosting = (p: Post): WithContext<BlogPosting> => ({
   headline: p.title,
   description: p.description,
   url: `${SITE.url}/writing/${p.slug}`,
-  datePublished: p.date,
+  datePublished: dateTime(p.date),
   inLanguage: "en",
   keywords: p.topics.join(", "),
   author: { "@type": "Person", "@id": PERSON_ID, name: PROFILE.name, url: SITE.url },
